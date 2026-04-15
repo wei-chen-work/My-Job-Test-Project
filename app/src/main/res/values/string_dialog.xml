@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="btn_text_give_up">放棄</string>
+    <string name="btn_text_retry">再次上傳</string>
+    <string name="error_title">錯誤</string>
+
+
+    <string name="location_service_fail_title">無法取得位置</string>
+    <string name="location_service_fail_message">請於「設定」中開啟定位服務。</string>
+
+
+    <!--Main-->
+    <string name="upload_api_success_title">上傳成功</string>
+    <string name="upload_api_fail_title">上傳失敗</string>
+    <string name="upload_api_fail_message">再次上傳或放棄該筆資料。</string>
+
+</resources>

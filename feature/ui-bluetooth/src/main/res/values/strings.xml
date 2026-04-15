@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation page/menu -->
+    <string name="page_bluetooth">藍芽</string>
+
+    <string name="tab_bluetooth_connect">連線</string>
+    <string name="tab_bluetooth_bonded_device">已配對裝置</string>
+
+    <string name="bluetooth_state">藍芽狀態</string>
+    <string name="bluetooth_support_tv">是否支援:</string>
+    <string name="bluetooth_open_tv">是否開啟:</string>
+
+    <string name="bluetooth_open_bluetooth_btn">開啟藍芽</string>
+    <string name="bluetooth_start_scan_btn">開始掃描</string>
+
+    <string name="bluetooth_scanning_btn">掃描中...</string>
+    <string name="bluetooth_scanning_hint">掃描中，請稍候...</string>
+
+    <string name="bluetooth_no_device_found">尚未掃描到裝置</string>
+    <string name="bluetooth_no_bonded_device">目前沒有已配對裝置</string>
+</resources>

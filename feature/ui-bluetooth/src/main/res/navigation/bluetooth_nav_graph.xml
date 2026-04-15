@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/bluetooth_nav_graph"
+    app:startDestination="@id/pageBluetoothHostFragment">
+
+    <fragment
+        android:id="@+id/pageBluetoothHostFragment"
+        android:name="com.wayne.ui_bluetooth.ui.PageBluetoothHostFragment"
+        android:label="@string/page_bluetooth">
+
+        <deepLink app:uri="jobtest://bluetooth/home" />
+    </fragment>
+</navigation>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="delete_title">刪除確認</string>
+    <string name="delete_message">確定要刪除該筆軌跡資料嗎?</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation page/menu -->
+    <string name="page_location">軌跡紀錄</string>
+
+    <string name="location_record">座標紀錄</string>
+    <string name="location_locus">軌跡</string>
+    <string name="location_list">列表</string>
+
+    <string name="license_plate_hint">請輸入車牌</string>
+    <string name="start">開始</string>
+    <string name="finish">結束</string>
+
+    <string name="license_plate">車牌</string>
+    <string name="count">座標數</string>
+    <string name="show">查看</string>
+</resources>

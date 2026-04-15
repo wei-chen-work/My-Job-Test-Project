@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/location_nav_graph"
+        android:title="@string/page_location"
+        android:icon="@drawable/icon_pen" />
+    <item
+        android:id="@+id/bluetooth_nav_graph"
+        android:title="@string/page_bluetooth"
+        android:icon="@drawable/icon_bluetooth" />
+    <item
+        android:id="@+id/sensor_nav_graph"
+        android:title="@string/page_sensor"
+        android:icon="@drawable/icon_sensor" />
+</menu>

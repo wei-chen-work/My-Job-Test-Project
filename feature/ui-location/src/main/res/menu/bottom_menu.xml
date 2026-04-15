@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/recordFragment"
+        android:title="@string/location_record"
+        android:icon="@drawable/icon_gps" />
+    <item
+        android:id="@+id/locusMapFragment"
+        android:title="@string/location_locus"
+        android:icon="@drawable/icon_locus" />
+    <item
+        android:id="@+id/locusListFragment"
+        android:title="@string/location_list"
+        android:icon="@drawable/icon_list" />
+</menu>

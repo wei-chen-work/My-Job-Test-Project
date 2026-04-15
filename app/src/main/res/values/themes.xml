@@ -1,0 +1,11 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.JobTest" parent="Theme.Material3.DayNight.NoActionBar" />
+
+    <style name="Theme.JobTest" parent="Base.Theme.JobTest" >
+        <item name="android:statusBarColor">@color/color_white</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="colorPrimary">@color/color_white</item>
+        <item name="colorAccent">@color/color_blue_2</item>
+    </style>
+</resources>

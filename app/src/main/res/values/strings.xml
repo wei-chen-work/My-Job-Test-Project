@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Job Test</string>
+
+    <!-- common -->
+    <string name="empty_message"> </string>
+    <string name="start">開始</string>
+    <string name="finish">結束</string>
+    <string name="logout">結束</string>
+
+    <!-- snack api error message -->
+    <string name="auth_fail_title">操作逾期</string>
+    <string name="permission_auth_not_available">您的登入權限已失效！請重新登入。</string>
+    <string name="token_error">長時間未有動作，將返回登入頁面</string>
+
+
+    <!-- Navigation page/menu -->
+
+
+
+
+
+
+
+
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_title">測試用系統</string>
+    <string name="login_id">帳號</string>
+    <string name="login_id_hint">請輸入帳號</string>
+    <string name="login_password">密碼</string>
+    <string name="login_password_hint">請輸入密碼</string>
+    <string name="login_error_message">帳號或密碼輸入錯誤</string>
+    <string name="login_empty_message">帳密不可為空</string>
+    <string name="login_button">登入</string>
+</resources>
