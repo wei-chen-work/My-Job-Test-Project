@@ -11,6 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.wayne.common.log.Logger
+import com.wayne.ui_location.R as LocationR
 import com.wayne.ui_location.databinding.FragmentLocusMapBinding
 import com.wayne.ui_location.navigation.LocationNavArgs
 import com.wayne.map.model.MapTileType
@@ -29,20 +30,20 @@ import kotlinx.coroutines.launch
 import org.osmdroid.util.GeoPoint
 
 @AndroidEntryPoint
-class LocusMapFragment : BaseFragment<FragmentLocusMapBinding, LocusViewModel>() {
+class LocusMapFragment : BaseFragment<FragmentLocusMapBinding, LocusMapViewModel>() {
 
     companion object {
-        private const val TAG = "LocusFragment"
+        private const val TAG = "LocusMapFragment"
     }
 
-    private val viewModel: LocusViewModel by viewModels()
+    private val viewModel: LocusMapViewModel by viewModels()
 
     private var mapController: OsmdroidMapController? = null
     private var trackRenderer: TrackOverlayRenderer? = null // 軌跡圖案
     private var currentLocationRenderer: CurrentLocationRenderer? = null //當前位置
     private var hasZoomedForCurrentTrack = false
 
-    override fun provideViewModel(): LocusViewModel {
+    override fun provideViewModel(): LocusMapViewModel {
         return viewModel
     }
 
@@ -100,7 +101,7 @@ class LocusMapFragment : BaseFragment<FragmentLocusMapBinding, LocusViewModel>()
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 findNavController()
-                    .getBackStackEntry(com.wayne.ui_location.R.id.page_location_nav_graph)
+                    .getBackStackEntry(LocationR.id.page_location_nav_graph)
                     .savedStateHandle
                     .getStateFlow<String?>(LocationNavArgs.ARG_LOCUS_ID, null)
                     .collect { locusId ->
@@ -164,10 +165,10 @@ class LocusMapFragment : BaseFragment<FragmentLocusMapBinding, LocusViewModel>()
 
     private fun setupDialogResult() {
         childFragmentManager.setFragmentResultListener(
-            SelectMapTileDialogFragment.Companion.REQUEST_KEY,
+            SelectMapTileDialogFragment.REQUEST_KEY,
             viewLifecycleOwner
         ) { _, bundle ->
-            val typeName = bundle.getString(SelectMapTileDialogFragment.Companion.RESULT_KEY_MAP_TYPE) ?: return@setFragmentResultListener
+            val typeName = bundle.getString(SelectMapTileDialogFragment.RESULT_KEY_MAP_TYPE) ?: return@setFragmentResultListener
             val type = MapTileType.valueOf(typeName)
             viewModel.onMapTileTypeSelected(type)
         }

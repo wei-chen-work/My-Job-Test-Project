@@ -12,6 +12,8 @@ import com.wayne.ui_common.progress.Loader
 import com.wayne.ui_common.snack.Snack
 import com.wayne.ui_common.snack.SnackBar
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,8 +21,11 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 sealed interface LocusUiEvent {
@@ -28,7 +33,7 @@ sealed interface LocusUiEvent {
 }
 
 @HiltViewModel
-class LocusViewModel @Inject constructor(
+class LocusMapViewModel @Inject constructor(
     override val loader: Loader,
     override val snack: Snack,
     override val alert: FragmentAlert,
@@ -37,7 +42,7 @@ class LocusViewModel @Inject constructor(
 ) : BaseFragmentViewModel(loader, snack, alert) {
 
     companion object {
-        private const val TAG = "LocusViewModel"
+        private const val TAG = "LocusMapViewModel"
     }
 
     private val _uiState = MutableStateFlow(LocusMapUiState())
@@ -79,6 +84,8 @@ class LocusViewModel @Inject constructor(
 
     /*******************************************************************************************************/
 
+    /** 之後應將一次性繪製與監聽持續繪製區分，並將持續繪製改為只繪製最新點位，避免每次都重新繪製整筆資料*/
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun trackByLocusId(locusId: String?) {
         if (currentObservedLocusId == locusId) return
 
@@ -91,18 +98,20 @@ class LocusViewModel @Inject constructor(
         }
 
         observeTrackJob = viewModelScope.launch {
-            observeLocationsByLocusIdUseCase(locusId).collect { locusList ->
-                _uiState.update {
-                    it.copy(
-                        trackPoints = locusList.map { point ->
+            observeLocationsByLocusIdUseCase(locusId)
+                .mapLatest { locations ->
+                    withContext(Dispatchers.Default) { // 將點的轉換改至 Default，避免阻塞 Main
+                        locations.map { point ->
                             MapTrackPoint(
                                 latitude = point.latitude,
                                 longitude = point.longitude
                             )
                         }
-                    )
+                    }
                 }
-            }
+                .collectLatest { trackPoints ->
+                    _uiState.update { it.copy(trackPoints = trackPoints) }
+                }
         }
     }
 }

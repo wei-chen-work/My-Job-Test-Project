@@ -5,7 +5,9 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewbinding.ViewBinding
 import com.wayne.common.log.Logger
 import com.wayne.ui_common.base.viewmodel.BaseActivityViewModel
@@ -52,34 +54,28 @@ abstract class BaseActivity<VB : ViewBinding, VM : BaseActivityViewModel> : AppC
     }
 
     private fun observe() {
-        observeViewModelSnackBar()
-        observeViewModelLoading()
-        observeViewModelAlert()
-    }
-
-    private fun observeViewModelSnackBar() {
         lifecycleScope.launch {
-            baseViewModel.snack.message.collect { message ->
-                Logger.d("observe_snackBar", "$message")
-                handleMessage(message)
-            }
-        }
-    }
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    baseViewModel.snack.message.collect { message ->
+                        Logger.d("observe_snackBar", "$message")
+                        handleMessage(message)
+                    }
+                }
 
-    private fun observeViewModelLoading() {
-        lifecycleScope.launch { // 確保在適當的生命周期狀態
-            baseViewModel.loader.loading.collect { loadingState ->
-                Logger.d("observe_loading", "$loadingState")
-                handleLoading(loadingState.isLoading, loadingState.message)
-            }
-        }
-    }
+                launch {
+                    baseViewModel.loader.loading.collect { loadingState ->
+                        Logger.d("observe_loading", "$loadingState")
+                        handleLoading(loadingState.isLoading, loadingState.message)
+                    }
+                }
 
-    private fun observeViewModelAlert() {
-        lifecycleScope.launch {
-            baseViewModel.alert.dialog.collect { dialog ->
-                Logger.d("observe_alert_a", "$dialog")
-                handleNotifyDialog(dialog)
+                launch {
+                    baseViewModel.alert.dialog.collect { dialog ->
+                        Logger.d("observe_alert_a", "$dialog")
+                        handleNotifyDialog(dialog)
+                    }
+                }
             }
         }
     }
