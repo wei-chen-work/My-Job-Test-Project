@@ -5,11 +5,15 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.Handler
+import android.os.HandlerThread
 import com.wayne.domain.model.SensorDescriptor
 import com.wayne.domain.model.SensorReading
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.callbackFlow
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -21,6 +25,15 @@ class AndroidSensorController @Inject constructor(
 
     private val sensorManager: SensorManager by lazy {
         context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+    }
+
+    // 避免 sensorManager.registerListener 時，callback 跑到 Main
+    private val sensorThread: HandlerThread by lazy {
+        HandlerThread("SensorObserverThread").apply { start() }
+    }
+
+    private val sensorHandler: Handler by lazy {
+        Handler(sensorThread.looper)
     }
 
     override fun getAvailableSensors(): List<SensorDescriptor> {
@@ -66,7 +79,7 @@ class AndroidSensorController @Inject constructor(
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
         }
 
-        val registered = sensorManager.registerListener(listener, sensor, samplingPeriodUs)
+        val registered = sensorManager.registerListener(listener, sensor, samplingPeriodUs, sensorHandler)
         if (!registered) {
             close(IllegalStateException("感測器監聽註冊失敗: ${sensor.name}"))
             return@callbackFlow
@@ -75,7 +88,7 @@ class AndroidSensorController @Inject constructor(
         awaitClose {
             sensorManager.unregisterListener(listener)
         }
-    }
+    }.buffer(Channel.CONFLATED) // 只保留最新值
 }
 
 private fun Int.toSensorTypeName(): String {

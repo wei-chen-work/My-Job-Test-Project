@@ -12,7 +12,7 @@ import com.wayne.domain.model.StorageInfo
 import com.wayne.ui_sensor.model.SensorInfoCardUiModel
 import com.wayne.ui_sensor.model.SensorInfoUiModel
 import com.wayne.ui_sensor.model.SensorSectionUiModel
-import com.wayne.ui_sensor.ui.SensorUiState
+import com.wayne.ui_sensor.ui.DashboardState
 import java.util.Locale
 
 private val supportedSensorOrder = listOf(
@@ -27,14 +27,14 @@ private val supportedSensorOrder = listOf(
     Sensor.TYPE_STEP_COUNTER
 )
 
-fun SensorUiState.toUiModels(): List<SensorInfoUiModel> {
+fun DashboardState.toStaticUiModels(): List<SensorInfoUiModel> {
     val items = mutableListOf<SensorInfoUiModel>()
 
     val sensorCards = sensors
         .filter { it.type in supportedSensorOrder }
         .sortedBy { supportedSensorOrder.indexOf(it.type) }
         .map { descriptor ->
-            descriptor.toSensorCard(sensorReadings[descriptor.type])
+            descriptor.toStaticSensorCard()
         }
 
     if (sensorCards.isNotEmpty()) {
@@ -80,8 +80,7 @@ fun SensorUiState.toUiModels(): List<SensorInfoUiModel> {
     return items
 }
 
-private fun SensorDescriptor.toSensorCard(reading: SensorReading?): SensorInfoCardUiModel {
-    val valueText = buildSensorValueText(type, reading)
+private fun SensorDescriptor.toStaticSensorCard(): SensorInfoCardUiModel {
     val details = buildList {
         add("Name: ${name.ifBlank { "Unknown" }}")
         add("Vendor: ${vendor.ifBlank { "Unknown" }}")
@@ -97,12 +96,12 @@ private fun SensorDescriptor.toSensorCard(reading: SensorReading?): SensorInfoCa
         id = "sensor_$type",
         title = typeName,
         badgeText = null,
-        valueText = valueText,
+        valueText = "目前尚未取得即時數值",
         detailText = details.joinToString(separator = "\n")
     )
 }
 
-private fun buildSensorValueText(
+fun toSensorValueText(
     sensorType: Int,
     reading: SensorReading?
 ): String {

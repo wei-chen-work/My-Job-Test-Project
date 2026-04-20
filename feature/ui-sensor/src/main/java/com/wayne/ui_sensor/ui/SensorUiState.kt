@@ -9,8 +9,12 @@ import com.wayne.domain.model.SensorReading
 import com.wayne.domain.model.StorageInfo
 
 data class SensorUiState(
+    val dashboard: DashboardState = DashboardState(),
+    val readings: Map<Int, SensorReading> = emptyMap()
+)
+
+data class DashboardState( // 靜態面板資料
     val sensors: List<SensorDescriptor> = emptyList(),
-    val sensorReadings: Map<Int, SensorReading> = emptyMap(),
     val cameras: List<CameraInfo> = emptyList(),
     val batteryInfo: BatteryInfo? = null,
     val deviceInfo: DeviceInfo? = null,

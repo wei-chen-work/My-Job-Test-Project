@@ -10,11 +10,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.SimpleItemAnimator
 import com.wayne.ui_common.base.BaseFragment
 import com.wayne.ui_sensor.databinding.FragmentSensorBinding
-import com.wayne.ui_sensor.mapper.toUiModels
+import com.wayne.ui_sensor.mapper.toSensorValueText
+import com.wayne.ui_sensor.mapper.toStaticUiModels
+import com.wayne.ui_sensor.model.SensorInfoUiModel
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.sample
@@ -54,7 +56,7 @@ class SensorFragment : BaseFragment<FragmentSensorBinding, SensorViewModel>() {
         binding.rvDashboard.layoutManager = LinearLayoutManager(requireContext())
         binding.rvDashboard.adapter = dashboardAdapter
         binding.rvDashboard.setHasFixedSize(false)
-        (binding.rvDashboard.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
+//        (binding.rvDashboard.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false //關閉刷新動畫
     }
 
     private fun setupListeners() {
@@ -63,12 +65,13 @@ class SensorFragment : BaseFragment<FragmentSensorBinding, SensorViewModel>() {
         }
     }
 
+    @OptIn(FlowPreview::class)
     private fun observeUiState() {
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     viewModel.uiState
-                        .map { it.isLoading }
+                        .map { it.dashboard.isLoading }
                         .distinctUntilChanged()
                         .collect { isLoading ->
                             binding.refreshLayout.isRefreshing = isLoading
@@ -77,20 +80,39 @@ class SensorFragment : BaseFragment<FragmentSensorBinding, SensorViewModel>() {
 
                 launch {
                     viewModel.uiState
+                        .map { it.dashboard }
+                        .distinctUntilChanged()
+                        .collect { dashboard ->
+                            renderStaticList(
+                                items = dashboard.toStaticUiModels(),
+                                isLoading = dashboard.isLoading
+                            )
+                        }
+                }
+
+                launch {
+                    viewModel.uiState
+                        .map { it.readings }
                         .sample(300)
-                        .collect { state ->
-                            renderList(state)
+                        .collect { readings ->
+                            readings.forEach { (sensorType, reading) ->
+                                dashboardAdapter?.updateSensorReading(
+                                    sensorType = sensorType,
+                                    valueText = toSensorValueText(sensorType, reading)
+                                )
+                            }
                         }
                 }
             }
         }
     }
 
-    private fun renderList(state: SensorUiState) {
-        val items = state.toUiModels()
-        dashboardAdapter?.submitList(items)
-
-        binding.tvEmpty.isVisible = items.isEmpty() && !state.isLoading
+    private fun renderStaticList(
+        items: List<SensorInfoUiModel>,
+        isLoading: Boolean
+    ) {
+        dashboardAdapter?.submitStaticItems(items)
+        binding.tvEmpty.isVisible = items.isEmpty() && !isLoading
         binding.rvDashboard.isVisible = items.isNotEmpty()
     }
 

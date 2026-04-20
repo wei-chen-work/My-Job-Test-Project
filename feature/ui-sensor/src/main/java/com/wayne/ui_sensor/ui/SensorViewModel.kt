@@ -16,12 +16,15 @@ import com.wayne.ui_common.progress.Loader
 import com.wayne.ui_common.snack.Snack
 import com.wayne.ui_common.snack.SnackBar
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -66,23 +69,25 @@ class SensorViewModel @Inject constructor(
     fun loadDiagnostics() {
         stopObserveSensors()
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+            _uiState.update { it.copy(dashboard = it.dashboard.copy(isLoading = true)) }
 
             runCatching {
-                SensorUiState(
-                    sensors = getAvailableSensorsUseCase(),
-                    cameras = getCameraInfosUseCase(),
-                    batteryInfo = getBatteryInfoUseCase(),
-                    deviceInfo = getDeviceInfoUseCase(),
-                    memoryInfo = getMemoryInfoUseCase(),
-                    storageInfo = getStorageInfoUseCase(),
-                    isLoading = false
-                )
-            }.onSuccess { state ->
-                _uiState.value = state
-                startObserveSensors(state.sensors)
+                withContext(Dispatchers.Default) {
+                    DashboardState(
+                        sensors = getAvailableSensorsUseCase(),
+                        cameras = getCameraInfosUseCase(),
+                        batteryInfo = getBatteryInfoUseCase(),
+                        deviceInfo = getDeviceInfoUseCase(),
+                        memoryInfo = getMemoryInfoUseCase(),
+                        storageInfo = getStorageInfoUseCase(),
+                        isLoading = false
+                    )
+                }
+            }.onSuccess { dashboard  ->
+                _uiState.update { it.copy(dashboard = dashboard) }
+                startObserveSensors(dashboard.sensors)
             }.onFailure { throwable ->
-                _uiState.update { it.copy(isLoading = false) }
+                _uiState.update { it.copy(dashboard = it.dashboard.copy(isLoading = false)) }
                 snack.deliver(SnackBar.show(TextContent.Str(throwable.message ?: "讀取裝置資訊失敗")))
             }
         }
@@ -96,15 +101,16 @@ class SensorViewModel @Inject constructor(
             .filter { it in SUPPORTED_SENSOR_TYPES }
             .distinct()
             .forEach { sensorType ->
-                sensorObserveJobs[sensorType] = viewModelScope.launch {
+                sensorObserveJobs[sensorType] = viewModelScope.launch(Dispatchers.Default) {
                     observeSensorReadingsUseCase(sensorType, SENSOR_SAMPLING_PERIOD_US)
+                        .conflate()
                         .catch {
                             // 某些裝置雖然列得出感測器，但實際監聽可能失敗，這裡直接忽略即可。
                         }
                         .collect { reading ->
                             _uiState.update { state ->
                                 state.copy(
-                                    sensorReadings = state.sensorReadings + (reading.sensorType to reading)
+                                    readings = state.readings + (reading.sensorType to reading)
                                 )
                             }
                         }
